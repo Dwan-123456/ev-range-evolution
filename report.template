@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Y · Range at fixed cell volume</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f8;color:#112e45;margin:auto;max-width:990px;font:16px/1.55 Arial,sans-serif;padding:20px}section,header{padding:clamp(16px,4vw,32px);border-radius:14px;margin:0 0 16px;background:white}header{background:#102f46;color:white}header small{letter-spacing:2px;color:#8fe2d2}h1,h2,p{margin:6px 0 12px}h1{line-height:1.16}h2{font-size:21px}b,output{color:#007461}output{float:right}input,select,button{font:inherit;max-width:100%;accent-color:#007461}button,select{padding:6px;background:#eef5f7;border:1px solid #bfced5;border-radius:6px;color:#102f46}button{cursor:pointer}input{width:100%}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:15px}.box{background:#eef7f6;padding:16px;border-radius:10px}.box b{display:block;font-size:28px}.scroll{overflow:auto}svg{width:100%;min-width:600px}small{font-size:14px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dce5e8}summary{cursor:pointer}p{overflow-wrap:anywhere}
+</style>
+<header><small>MODEL Y / RANGE STUDY</small><h1>How far could the same car go?</h1>China Long Range RWD · 19-inch wheels · 75 kg payload · still air · level road</header>
+<section><h2>01 &nbsp; Reference vehicle</h2><div class="row"><div class="box">CLTC-P<b>814.6 km</b>91.43 Wh/km</div><div class="box">Steady 120 km/h<b>450.2 km</b>165.45 Wh/km</div></div>
+<p>With 74.48 kWh usable, the CLTC-P estimate is 0.78% below the published 821 km. The comparison was known during development. Using the road test's 77.3 kWh, the highway estimate is 467.2 km, 4.52% above the reported 447 km.</p>
+<details><summary>Sensitivity to one parameter at a time</summary><div class="scroll"><table><tr><th>Relative change</th><th>Max CLTC-P change</th><th>Max highway change</th></tr><tr><td>±1%</td><td>1.56%</td><td>1.00%</td></tr><tr><td>±2%</td><td>3.15%</td><td>2.00%</td></tr><tr><td>±5%</td><td>7.96%</td><td>5.00%</td></tr></table></div>Across 1,024 simultaneous ±1% endpoint combinations the estimates span 778.1–853.1 km and 435.5–465.3 km.</details></section>
+<section><h2>02 &nbsp; Try a cell design</h2><p>Keep 108.32 L of cell space and vary both densities. The starting point is hypothetical.</p>
+<div class="row"><label>Energy per litre <output id="v"></output><input id="vol" type="range" min="100" max="1300" value="900"></label><label>Energy per kg <output id="g"></output><input id="mass" type="range" min="110" max="600" value="350"></label></div>
+<p id="pack"></p><div class="row"><div class="box">CLTC-P<b id="cl"></b></div><div class="box">120 km/h<b id="hw"></b></div></div>
+<p><small>Energy-only estimates. Power, safety, lifetime, payload limits and pack fit require separate tests.</small></p></section>
+<section><h2>Annual records</h2><div class="scroll">@@CHART@@</div>
+<p>The chart shows all manufacturers from 1998 onward. Explore the full series by manufacturer below.</p>
+<select aria-label="Manufacturer" id="firm"></select> <button id="csv">Export selected years</button><p></p>
+<label>Year <output id="y"></output><input type="range" min="1903" max="2026" value="2026" id="year"></label><div class="box" id="pick"></div>
+<p><small>155 estimates from nine manufacturers. The series carries past records across gaps, including 1916–1997. The 2026 leader uses an announced specification. Reference IDs correspond to REFERENCES.md.</small></p></section>
+<script>
+const D=@@DATA@@;
+const el=id=>document.getElementById(id);
+function calc(){
+ const a=+el("vol").value,b=+el("mass").value,E=a*.10832448,m=1665.712+1000*E/b;
+ el("v").textContent=a+" Wh/L";el("g").textContent=b+" Wh/kg";
+ const i=D.grid.findIndex(r=>r[0]>=m),lo=D.grid[i-1],hi=D.grid[i],t=(m-lo[0])/(hi[0]-lo[0]);
+ const [,p,r,q]=hi.map((x,j)=>lo[j]+t*(x-lo[j]));
+ const v=120/3.6,[A,B,C]=D.road,F=(A+B*v)*m/D.ref+C*v*v;
+ el("pack").textContent=E.toFixed(2)+" kWh gross · "+(m-1665.712).toFixed(1)+" kg of cells · "+m.toFixed(1)+" kg loaded";
+ el("cl").textContent=(950*E/(p/D.drive+r*D.regen+q)).toFixed(1)+" km";
+ el("hw").textContent=(950*E/((F*v/D.drive+200)/120)).toFixed(1)+" km";
+}
+function pick(){
+ const f=el("firm").value,rows=D.series[f],s=el("year");s.min=rows[0].year;
+ const row=rows.find(r=>r.year===+s.value);el("y").textContent=row.year;
+ el("pick").replaceChildren();
+ for(const [key,title] of [["cltc","CLTC-P"],["highway","120 km/h"]]){
+ const c=D.cells.find(x=>x.id===row[key+"_id"]),p=document.createElement("p");
+ p.textContent=title+" · "+row[key+"_km"].toFixed(1)+" km — "+c.year+" "+c.manufacturer+" / "+c.application+" ("+c.references+")";el("pick").append(p)}
+}
+for(const key in D.series)el("firm").add(new Option(key,key));
+el("csv").onclick=()=>{const rows=D.series[el("firm").value];const url=URL.createObjectURL(new Blob([[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.join(",")).join("\n")],{type:"text/csv"}));let link=document.createElement("a");link.href=url;link.download="annual.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+el("vol").oninput=el("mass").oninput=calc;el("year").oninput=el("firm").onchange=pick;calc();pick();
+</script></html>
