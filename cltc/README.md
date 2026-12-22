@@ -2,6 +2,8 @@
 
 [Project overview](../README.md) · [Battery study](../batteries/) · [References 1–8](../REFERENCES.md)
 
+The [Python model](model.py) estimates energy at the battery terminals for a standard driving cycle and a steady highway speed. Run `python -m cltc.model` from the repository root to reproduce the reference result. The [results directory](results/) contains the calibration checks and sensitivity tables.
+
 ## Performance
 
 | Check | Simulation | Comparison | Relative error |
@@ -36,9 +38,9 @@ The fit uses five later UDDS and HWFET phases from one US certification session,
 
 [Validation code](validation.py) fits inverse drive efficiency and net regenerative efficiency using pseudo-Huber loss at 2 Wh/km with quadratic priors anchored to 94% and 82%. Effective efficiencies are 95.26% and 81.13%. These summarize combined losses. The five observations span only two distinct cycles.
 
-- [Leave-one-phase-out checks](backtest.csv) give 1.77% mean absolute percentage error for five phases. Phase 1 is underestimated by 15.99%. Counting that check raises the six-phase average to 4.14%.
-- [Single-parameter tests](perturb.csv) vary ten inputs independently. [Joint tests](stability.csv) enumerate all 1,024 endpoint combinations. Their extremes are scenarios, not confidence limits.
-- [Refitting](robustness.csv) after shifting one observed phase by ±10% changes CLTC-P range by up to 1.61% and highway range by 1.41%. Bounded least squares without priors yields 2.98% and 6.00% respectively.
+- [Leave-one-phase-out checks](results/backtest.csv) give 1.77% mean absolute percentage error for five phases. Phase 1 is underestimated by 15.99%. Counting that check raises the six-phase average to 4.14%.
+- [Single-parameter tests](results/perturb.csv) vary ten inputs independently. [Joint tests](results/stability.csv) enumerate all 1,024 endpoint combinations. The extremes describe deterministic scenarios. They have no assigned probabilities.
+- [Refitting](results/robustness.csv) after shifting one observed phase by ±10% changes CLTC-P range by up to 1.61% and highway range by 1.41%. Bounded least squares without priors yields 2.98% and 6.00% respectively.
 
 | Relative change in one input | Largest CLTC-P change | Largest 120 km/h change |
 |---|---:|---:|
@@ -64,4 +66,4 @@ python -m cltc.model --trace local/cltc.csv --regenerate
 python -m cltc.validation
 ```
 
-For the optional mechanical check install fastsim==3.1.0 and place the pinned vehicle template from reference 6 at `local/base2200.yaml`. Run `python -m cltc.check_fast`. The [archived comparison](fastsim_check.json) aligns the constant and quadratic terms and omits the linear term in both implementations for this check alone. The two wheel-work integrals match to floating-point precision. This verifies mechanics under aligned assumptions. Battery efficiency and real range still require independent testing.
+For the optional mechanical check install fastsim==3.1.0 and place the pinned vehicle template from reference 6 at `local/base2200.yaml`. Run `python -m cltc.check_fast`. The [archived comparison](results/fastsim_check.json) aligns the constant and quadratic terms and omits the linear term in both implementations for this check alone. The two wheel-work integrals match to floating-point precision. This verifies mechanics under aligned assumptions. Battery efficiency and real range still require independent testing.

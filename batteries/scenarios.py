@@ -111,5 +111,5 @@ if __name__ == "__main__":
         if t is not None:
             p.error("Choose --input or --density to use --trace")
         r = read(ROOT / "cell_results.csv")
-        export(r, ROOT)
+        export(r, ROOT / "results")
         print(records(r)[-1])

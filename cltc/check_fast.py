@@ -103,7 +103,7 @@ def check():
             max(abs(pfast - pmodel)),
         )
         runs.append(dict(name=name, fast=tons.tolist(), ours=ours.tolist(), err=err))
-    (HERE / "fastsim_check.json").write_text(json.dumps(runs, indent=2))
+    (HERE / "results" / "fastsim_check.json").write_text(json.dumps(runs, indent=2))
 
 
 if __name__ == "__main__":

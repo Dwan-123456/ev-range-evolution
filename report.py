@@ -46,7 +46,7 @@ def svg():
 
 
 chart = svg()
-(ROOT / "range.svg").write_text(chart, encoding="utf-8")
+(ROOT / "results" / "range.svg").write_text(chart, encoding="utf-8")
 data = dict(
     road=ROAD,
     ref=M0,
